@@ -1,0 +1,16 @@
+# Configuration gitleaks du projet : règles par défaut + règle maison + exceptions justifiées
+title = "UCT - configuration gitleaks"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "uct-db-url"
+description = "Chaîne de connexion PostgreSQL contenant un mot de passe"
+regex = '''postgres(?:ql)?://[^:\s]+:([^@\s]{6,})@'''
+secretGroup = 1
+tags = ["database", "uct"]
+
+[allowlist]
+description = "Faux positifs connus"
+paths = ['''tests/fixtures/.*''']

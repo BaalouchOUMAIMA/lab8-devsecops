@@ -1,0 +1,32 @@
+# Moindre privilège : le compte de service de l'appli ne peut lire QU'UN SEUL secret, nommément.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: notes-app
+  namespace: notes
+automountServiceAccountToken: false     # pas de jeton monté par défaut
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lire-secret-notes-db
+  namespace: notes
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["notes-db"]          # restriction au nom exact
+    verbs: ["get"]                        # ni list, ni watch : sinon on lit tout
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: notes-app-lit-notes-db
+  namespace: notes
+subjects:
+  - kind: ServiceAccount
+    name: notes-app
+    namespace: notes
+roleRef:
+  kind: Role
+  name: lire-secret-notes-db
+  apiGroup: rbac.authorization.k8s.io

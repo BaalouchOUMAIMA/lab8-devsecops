@@ -1,0 +1,6 @@
+
+# Fichiers sensibles et jetons de test
+**/.env
+*.jwt
+*.pem
+demo-fuite/

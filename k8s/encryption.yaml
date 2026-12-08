@@ -1,0 +1,10 @@
+apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources: ["secrets"]
+    providers:
+      - aescbc:
+          keys:
+            - name: cle1
+              secret: REMPLACER_PAR_32_OCTETS_EN_BASE64
+      - identity: {}        # permet de lire les secrets écrits avant l'activation

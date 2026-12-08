@@ -1,0 +1,29 @@
+# L'application reçoit le secret sous forme de FICHIER (préférable aux variables d'environnement,
+# qui fuient facilement dans les logs, les dumps et « kubectl describe »).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: notes-app
+  namespace: notes
+spec:
+  serviceAccountName: notes-app
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    fsGroup: 10001            # le fichier de secret appartient au groupe du conteneur
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "echo \"utilisateur=$(cat /secrets/username)\"; sleep 3600"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+      volumeMounts:
+        - name: db
+          mountPath: /secrets
+          readOnly: true
+  volumes:
+    - name: db
+      secret:
+        secretName: notes-db
+        defaultMode: 0440         # lecture propriétaire + groupe (fsGroup)
